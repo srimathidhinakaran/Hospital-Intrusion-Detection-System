@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "password": "hospital123",
+    "email": "admin@hospital.com",
+    "fullName": "Administrator",
+    "role": "admin",
+    "createdAt": "2026-05-17T06:56:52.580Z"
+  },
+  {
+    "id": 2,
+    "username": "doctor1",
+    "password": "doctor123",
+    "email": "doctor@hospital.com",
+    "fullName": "Dr. Jane Smith",
+    "role": "doctor",
+    "createdAt": "2026-05-17T06:56:52.582Z"
+  },
+  {
+    "id": 3,
+    "username": "sri",
+    "email": "srimathi@gmail.com",
+    "password": "srimathi",
+    "fullName": "srimathi",
+    "role": "doctor",
+    "createdAt": "2026-05-17T07:07:32.468Z"
+  }
+]

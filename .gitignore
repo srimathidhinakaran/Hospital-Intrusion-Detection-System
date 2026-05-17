@@ -1,0 +1,14 @@
+node_modules/
+frontend-react/node_modules/
+frontend-react/build/
+backend-node/node_modules/
+ml-model/trained_model/
+ml-model/__pycache__/
+ml-model/dataset/
+*.pyc
+.env
+.DS_Store
+.vscode/
+dist/
+.cache/
+__pycache__/
