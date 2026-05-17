@@ -1,5 +1,12 @@
 [
   {
+    "attack": "Unauthorized Portal Access Attempt",
+    "ip": "::1",
+    "time": "2026-05-17T12:56:12.657Z",
+    "source": "Portal Login",
+    "username": "sri"
+  },
+  {
     "attack": "New Account Registration",
     "ip": "::1",
     "time": "2026-05-17T07:07:32.470Z",
@@ -1193,12 +1200,6 @@
     "attack": "Suspicious Traffic Detected",
     "ip": "192.168.1.10",
     "time": "2026-05-15 20:53:47.656107",
-    "source": "IDS Sensor"
-  },
-  {
-    "attack": "Suspicious Traffic Detected",
-    "ip": "192.168.1.10",
-    "time": "2026-05-15 20:53:50.675944",
     "source": "IDS Sensor"
   }
 ]
