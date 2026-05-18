@@ -5,6 +5,10 @@ const path = require('path');
 const http = require('http');
 const socketIo = require('socket.io');
 
+const attackRoutes = require("./attackRoutes");
+
+app.use("/api/attack", attackRoutes);
+
 const app = express();
 const server = http.createServer(app);
 const io = socketIo(server, {
