@@ -28,7 +28,7 @@ function TrafficDetection({ socket }) {
   const fetchTrafficData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('http://localhost:5000/traffic');
+      const response = await axios.get('https://hospital-intrusion-detection-system.onrender.com//traffic');
       if (response.data.success) {
         setTrafficData(response.data.data || []);
         setLastUpdate(new Date());
@@ -43,7 +43,7 @@ function TrafficDetection({ socket }) {
   // Fetch statistics
   const fetchStats = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/traffic/stats/summary');
+      const response = await axios.get('https://hospital-intrusion-detection-system.onrender.com//traffic/stats/summary');
       if (response.data.success) {
         setStats(response.data.stats);
       }

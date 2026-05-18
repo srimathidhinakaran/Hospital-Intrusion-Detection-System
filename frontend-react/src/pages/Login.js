@@ -15,7 +15,7 @@ function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:5000/auth/login', {
+      const response = await axios.post('https://hospital-intrusion-detection-system.onrender.com/auth/login', {
         username,
         password,
       });

@@ -25,5 +25,14 @@
     "fullName": "srimathi",
     "role": "doctor",
     "createdAt": "2026-05-17T07:07:32.468Z"
+  },
+  {
+    "id": 4,
+    "username": "Hari",
+    "email": "hari@gmail.com",
+    "password": "hari@2030",
+    "fullName": "HariPrakash",
+    "role": "doctor",
+    "createdAt": "2026-05-18T06:44:22.802Z"
   }
 ]

@@ -37,7 +37,7 @@ function SignUp() {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:5000/auth/signup', {
+      const response = await axios.post('https://hospital-intrusion-detection-system.onrender.com/auth/signup', {
         username: formData.username,
         email: formData.email,
         password: formData.password,
