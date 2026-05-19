@@ -5,10 +5,6 @@ const path = require('path');
 const http = require('http');
 const socketIo = require('socket.io');
 
-const attackRoutes = require("./attackRoutes");
-
-app.use("/api/attack", attackRoutes);
-
 const app = express();
 const server = http.createServer(app);
 const io = socketIo(server, {
@@ -22,6 +18,8 @@ const io = socketIo(server, {
 const attackRoutes = require('./routes/attackRoutes');
 const authRoutes = require('./routes/authRoutes');
 const trafficRoutes = require('./routes/trafficRoutes');
+const patientRoutes = require('./routes/patientRoutes');
+const dataShareRoutes = require('./routes/dataShareRoutes');
 
 // CORS middleware with explicit options
 app.use(cors({
@@ -48,6 +46,8 @@ app.get('/', (req, res) => {
 app.use('/attack-logs', attackRoutes);
 app.use('/auth', authRoutes);
 app.use('/traffic', trafficRoutes);
+app.use('/patients', patientRoutes);
+app.use('/data-share', dataShareRoutes);
 
 // Health check endpoint
 app.get('/health', (req, res) => {

@@ -6,6 +6,8 @@ import SignUp from './pages/SignUp';
 import Dashboard from './pages/Dashboard';
 import Patients from './pages/Patients';
 import TrafficDetection from './pages/TrafficDetection';
+import SecureDataShare from './pages/SecureDataShare';
+import ThreatModel from './pages/ThreatModel';
 import Navbar from './components/Navbar';
 import io from 'socket.io-client';
 
@@ -75,6 +77,22 @@ function App() {
           element={
             <ProtectedRoute auth={isAuthenticated}>
               <TrafficDetection socket={socket} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/data-sharing'
+          element={
+            <ProtectedRoute auth={isAuthenticated}>
+              <SecureDataShare />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/model-intelligence'
+          element={
+            <ProtectedRoute auth={isAuthenticated}>
+              <ThreatModel />
             </ProtectedRoute>
           }
         />

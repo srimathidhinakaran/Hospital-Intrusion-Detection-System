@@ -13,7 +13,7 @@ function initializeUsersFile() {
     // Create data directory if it doesn't exist
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
-      console.log('✅ Created data directory');
+      console.log('Created data directory');
     }
 
     // Initialize users file if it doesn't exist
@@ -39,12 +39,12 @@ function initializeUsersFile() {
         },
       ];
       fs.writeFileSync(usersPath, JSON.stringify(defaultUsers, null, 2), 'utf8');
-      console.log('✅ Created users.json with default users');
+      console.log('Created users.json with default users');
     } else {
-      console.log('✅ Users file already exists');
+      console.log('Users file already exists');
     }
   } catch (error) {
-    console.error('❌ Error initializing users file:', error.message);
+    console.error('Error initializing users file:', error.message);
   }
 }
 
@@ -94,10 +94,10 @@ function saveUsers(users) {
     }
 
     fs.writeFileSync(usersPath, JSON.stringify(users, null, 2), 'utf8');
-    console.log('✅ Users saved successfully');
+    console.log('Users saved successfully');
     return true;
   } catch (error) {
-    console.error('❌ Error saving users:', error.message);
+    console.error('Error saving users:', error.message);
     return false;
   }
 }
@@ -128,7 +128,10 @@ router.post('/login', (req, res) => {
 
     if (!isAuthorized) {
       appendLog(logEntry);
-      console.warn(`❌ Failed login attempt: ${username}`);
+      if (global.io) {
+        global.io.emit('new_attack', logEntry);
+      }
+      console.warn(`Failed login attempt: ${username}`);
       return res.status(401).json({
         authorized: false,
         message: 'Invalid username or password. Attempt logged.',
@@ -136,7 +139,7 @@ router.post('/login', (req, res) => {
       });
     }
 
-    console.log(`✅ Successful login: ${username}`);
+    console.log(`Successful login: ${username}`);
     return res.json({
       authorized: true,
       message: 'Access granted. Welcome to the portal.',
@@ -161,11 +164,11 @@ router.post('/signup', (req, res) => {
   try {
     const { username, email, password, fullName, role } = req.body;
 
-    console.log('📝 Signup attempt:', { username, email, fullName, role });
+    console.log('Signup attempt:', { username, email, fullName, role });
 
     // Validation
     if (!username || !email || !password || !fullName) {
-      console.warn('❌ Missing required fields');
+      console.warn('Missing required fields');
       return res.status(400).json({
         success: false,
         message: 'All fields are required.',
@@ -173,7 +176,7 @@ router.post('/signup', (req, res) => {
     }
 
     if (username.length < 3) {
-      console.warn('❌ Username too short');
+      console.warn('Username too short');
       return res.status(400).json({
         success: false,
         message: 'Username must be at least 3 characters.',
@@ -181,7 +184,7 @@ router.post('/signup', (req, res) => {
     }
 
     if (password.length < 6) {
-      console.warn('❌ Password too short');
+      console.warn('Password too short');
       return res.status(400).json({
         success: false,
         message: 'Password must be at least 6 characters.',
@@ -193,7 +196,7 @@ router.post('/signup', (req, res) => {
 
     // Check if user already exists
     if (users.some((u) => u.username === username)) {
-      console.warn(`❌ Username already exists: ${username}`);
+      console.warn(`Username already exists: ${username}`);
       return res.status(400).json({
         success: false,
         message: 'Username already exists. Please choose another.',
@@ -201,7 +204,7 @@ router.post('/signup', (req, res) => {
     }
 
     if (users.some((u) => u.email === email)) {
-      console.warn(`❌ Email already registered: ${email}`);
+      console.warn(`Email already registered: ${email}`);
       return res.status(400).json({
         success: false,
         message: 'Email already registered.',
@@ -226,7 +229,7 @@ router.post('/signup', (req, res) => {
     const saved = saveUsers(users);
 
     if (!saved) {
-      console.error('❌ Failed to save user to file');
+      console.error('Failed to save user to file');
       return res.status(500).json({
         success: false,
         message: 'Failed to save account. Please try again.',
@@ -243,7 +246,7 @@ router.post('/signup', (req, res) => {
     };
     appendLog(logEntry);
 
-    console.log(`✅ Account created successfully: ${username}`);
+    console.log(`Account created successfully: ${username}`);
 
     return res.json({
       success: true,
@@ -257,7 +260,7 @@ router.post('/signup', (req, res) => {
       },
     });
   } catch (error) {
-    console.error('❌ Signup error:', error.message);
+    console.error('Signup error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Server error. Please try again later.',

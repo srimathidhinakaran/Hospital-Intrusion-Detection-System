@@ -5,14 +5,14 @@ function Home() {
     <div className='container'>
       {/* Hero Section */}
       <div className='hero-section'>
-        <h1>🏥 Hospital Intrusion Detection System</h1>
+        <h1>Hospital Intrusion Detection System</h1>
         <p>Advanced AI-powered network security monitoring for healthcare environments</p>
         <div style={{ marginTop: '25px', display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link to='/login'>
-            <button style={{ margin: 0 }}>🔐 Login</button>
+            <button style={{ margin: 0 }}>Login</button>
           </Link>
           <Link to='/signup'>
-            <button style={{ margin: 0, background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' }}>📝 Create Account</button>
+            <button style={{ margin: 0, background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' }}>Create Account</button>
           </Link>
         </div>
       </div>
@@ -20,37 +20,31 @@ function Home() {
       {/* Features */}
       <div className='features'>
         <div className='feature-card'>
-          <div className='feature-icon'>🔒</div>
           <h3>Real-time Threat Detection</h3>
           <p>Advanced AI algorithms detect network intrusions and suspicious activities in real-time with 99.5% accuracy.</p>
         </div>
 
         <div className='feature-card'>
-          <div className='feature-icon'>📊</div>
           <h3>Live Dashboard</h3>
           <p>Monitor network traffic, view detailed attack logs, and track security events on an interactive dashboard.</p>
         </div>
 
         <div className='feature-card'>
-          <div className='feature-icon'>👥</div>
           <h3>Patient Records</h3>
           <p>Securely manage and access patient information with role-based access control and audit trails.</p>
         </div>
 
         <div className='feature-card'>
-          <div className='feature-icon'>📈</div>
           <h3>Attack Analytics</h3>
           <p>Comprehensive analytics with visual charts, threat statistics, and attack pattern analysis.</p>
         </div>
 
         <div className='feature-card'>
-          <div className='feature-icon'>🛡️</div>
           <h3>Multi-layer Security</h3>
           <p>Portal access detection, network packet analysis, and behavioral anomaly detection systems.</p>
         </div>
 
         <div className='feature-card'>
-          <div className='feature-icon'>⚡</div>
           <h3>Instant Alerts</h3>
           <p>Get real-time notifications for security incidents and suspicious network activities.</p>
         </div>
@@ -70,7 +64,7 @@ function Home() {
         </ul>
         
         <p style={{ marginTop: '20px', color: '#888', fontStyle: 'italic' }}>
-          💡 <strong>Tip:</strong> Create an account or login to access the full dashboard and see real-time threat intelligence.
+          <strong>Tip:</strong> Create an account or login to access the full dashboard and see real-time threat intelligence.
         </p>
       </div>
 

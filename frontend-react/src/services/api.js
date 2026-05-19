@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+const API_BASE_URL = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? 'http://localhost:5000'
+  : 'https://hospital-intrusion-detection-system.onrender.com';
+
 const api = axios.create({
-  baseURL: 'https://hospital-intrusion-detection-system.onrender.com/',
+  baseURL: API_BASE_URL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',

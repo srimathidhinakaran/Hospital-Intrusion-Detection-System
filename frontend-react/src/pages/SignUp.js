@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 
 function SignUp() {
   const [formData, setFormData] = useState({
@@ -25,19 +25,19 @@ function SignUp() {
     setStatus('');
 
     if (formData.password !== formData.confirmPassword) {
-      setStatus('❌ Passwords do not match');
+      setStatus('Passwords do not match');
       return;
     }
 
     if (formData.password.length < 6) {
-      setStatus('❌ Password must be at least 6 characters');
+      setStatus('Password must be at least 6 characters');
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await axios.post('https://hospital-intrusion-detection-system.onrender.com/auth/signup', {
+      const response = await api.post('/auth/signup', {
         username: formData.username,
         email: formData.email,
         password: formData.password,
@@ -46,15 +46,15 @@ function SignUp() {
       });
 
       if (response.data.success) {
-        setStatus('✅ Account created successfully! Redirecting to login...');
+        setStatus('Account created successfully! Redirecting to login...');
         setTimeout(() => navigate('/login'), 2000);
       } else {
-        setStatus(`❌ ${response.data.message || 'Signup failed'}`);
+        setStatus(response.data.message || 'Signup failed');
       }
     } catch (error) {
       const message = error.response?.data?.message || error.message || 'Unable to create account. Please try again.';
       console.error('Signup error:', error);
-      setStatus(`❌ ${message}`);
+      setStatus(message);
     } finally {
       setLoading(false);
     }
@@ -64,7 +64,7 @@ function SignUp() {
     <div className="auth-container">
       <div className="auth-card signup-card">
         <div className="auth-header">
-          <h2>🏥 Create Account</h2>
+          <h2>Create Account</h2>
           <p>Join the Hospital IDS Network</p>
         </div>
 
@@ -144,7 +144,7 @@ function SignUp() {
           </button>
         </form>
 
-        {status && <p className={`status-message ${status.includes('✅') ? 'success' : 'error'}`}>{status}</p>}
+        {status && <p className={`status-message ${status.includes('successfully') ? 'success' : 'error'}`}>{status}</p>}
 
         <div className="auth-footer">
           <p>Already have an account? <Link to="/login">Login here</Link></p>

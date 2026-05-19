@@ -1,0 +1,83 @@
+[
+  {
+    "id": 1,
+    "name": "John Smith",
+    "age": 45,
+    "condition": "Hypertension",
+    "status": "Stable",
+    "lastVisit": "2024-05-15",
+    "department": "Cardiology"
+  },
+  {
+    "id": 2,
+    "name": "Mary Johnson",
+    "age": 32,
+    "condition": "Post-Surgery Recovery",
+    "status": "Good",
+    "lastVisit": "2024-05-16",
+    "department": "Surgery"
+  },
+  {
+    "id": 3,
+    "name": "Robert Brown",
+    "age": 68,
+    "condition": "Diabetes Management",
+    "status": "Monitoring",
+    "lastVisit": "2024-05-14",
+    "department": "Endocrinology"
+  },
+  {
+    "id": 4,
+    "name": "Sarah Davis",
+    "age": 28,
+    "condition": "Pregnancy Check-up",
+    "status": "Excellent",
+    "lastVisit": "2024-05-17",
+    "department": "Obstetrics"
+  },
+  {
+    "id": 5,
+    "name": "Michael Wilson",
+    "age": 55,
+    "condition": "Respiratory Issues",
+    "status": "Improving",
+    "lastVisit": "2024-05-16",
+    "department": "Pulmonology"
+  },
+  {
+    "id": 7,
+    "name": "Maria Duans",
+    "age": 48,
+    "condition": "Abdomon",
+    "status": "Excellent",
+    "lastVisit": "2026-05-19",
+    "department": "Surgery"
+  },
+  {
+    "id": 8,
+    "name": "Jeorge",
+    "age": 34,
+    "condition": "Nervous ",
+    "status": "Monitoring",
+    "lastVisit": "2026-05-19",
+    "department": "Neurology"
+  },
+  {
+    "id": 9,
+    "name": "Rosaline",
+    "age": 56,
+    "condition": "Over weight",
+    "status": "Good",
+    "lastVisit": "2026-05-19",
+    "department": "Obstetrics"
+  },
+  {
+    "id": 10,
+    "name": "William ",
+    "age": 20,
+    "condition": "Heart Attack",
+    "status": "Monitoring",
+    "lastVisit": "2026-05-19",
+    "department": "Cardiology"
+  }
+]

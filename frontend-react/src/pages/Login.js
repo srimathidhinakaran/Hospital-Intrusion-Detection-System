@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState('');
@@ -15,23 +15,22 @@ function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      const response = await axios.post('https://hospital-intrusion-detection-system.onrender.com/auth/login', {
+      const response = await api.post('/auth/login', {
         username,
         password,
       });
 
       if (response.data.authorized) {
-        setStatus('✅ Login successful! Redirecting...');
+        setStatus('Login successful! Redirecting...');
         setTimeout(() => {
           onLogin();
           navigate('/dashboard');
         }, 1000);
       } else {
-        setStatus(`❌ ${response.data.message || 'Unauthorized access detected'}`);
+        setStatus('Unauthorized access detected');
       }
     } catch (error) {
-      const message = error.response?.data?.message || 'Unable to authenticate. Please try again.';
-      setStatus(`❌ ${message}`);
+      setStatus('Unauthorized access detected');
     } finally {
       setLoading(false);
     }
@@ -41,7 +40,7 @@ function Login({ onLogin }) {
     <div className='auth-container'>
       <div className='auth-card'>
         <div className='auth-header'>
-          <h2>🔐 Secure Login</h2>
+          <h2>Secure Login</h2>
           <p>Hospital IDS Access Portal</p>
         </div>
 
@@ -71,11 +70,11 @@ function Login({ onLogin }) {
           </div>
 
           <button type='submit' className='auth-button' disabled={loading}>
-            {loading ? '🔄 Verifying...' : '🔓 Login'}
+            {loading ? 'Verifying...' : 'Login'}
           </button>
         </form>
 
-        {status && <p className={`status-message ${status.includes('✅') ? 'success' : 'error'}`}>{status}</p>}
+        {status && <p className={`status-message ${status.includes('successful') ? 'success' : 'error'}`}>{status}</p>}
 
         <div className='auth-footer'>
           <p>Don't have an account? <Link to='/signup'>Sign up here</Link></p>
@@ -89,12 +88,12 @@ function Login({ onLogin }) {
           borderRadius: '8px',
           borderLeft: '4px solid #667eea'
         }}>
-          <p style={{ color: '#667eea', fontWeight: '600', marginBottom: '8px' }}>📌 Demo Credentials:</p>
+          <p style={{ color: '#667eea', fontWeight: '600', marginBottom: '8px' }}>Demo Credentials:</p>
           <p style={{ color: '#555', fontSize: '13px', margin: '5px 0' }}>
             <strong>Username:</strong> admin
           </p>
           <p style={{ color: '#555', fontSize: '13px', margin: '5px 0' }}>
-            <strong>Password:</strong> password123
+            <strong>Password:</strong> hospital123
           </p>
         </div>
       </div>

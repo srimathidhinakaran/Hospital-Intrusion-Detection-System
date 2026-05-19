@@ -1,4 +1,4 @@
-﻿import glob
+import glob
 import os
 import pandas as pd
 import joblib
@@ -78,7 +78,7 @@ else:
 if X.empty:
     raise ValueError('No feature columns available for training.')
 
-if len(y.unique()) == 1:
+if len(set(y)) == 1:
     stratify = None
     print('Warning: dataset contains only one class. Training without stratify.')
 else:

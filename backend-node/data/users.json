@@ -34,5 +34,23 @@
     "fullName": "HariPrakash",
     "role": "doctor",
     "createdAt": "2026-05-18T06:44:22.802Z"
+  },
+  {
+    "id": 5,
+    "username": "uma",
+    "email": "srimathi.dhinakaran2006@gmail.com",
+    "password": "123456",
+    "fullName": "uma ",
+    "role": "doctor",
+    "createdAt": "2026-05-19T10:42:09.320Z"
+  },
+  {
+    "id": 6,
+    "username": "Ragav",
+    "email": "ragav@gmail.com",
+    "password": "Ragav123",
+    "fullName": "Ragav",
+    "role": "admin",
+    "createdAt": "2026-05-19T14:19:05.491Z"
   }
 ]

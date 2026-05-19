@@ -1,14 +1,21 @@
 import { useEffect, useState, useMemo } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 
 function TrafficDetection({ socket }) {
   const [trafficData, setTrafficData] = useState([]);
   const [stats, setStats] = useState(null);
+  const [auditedIPs, setAuditedIPs] = useState([]);
   const [filter, setFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [lastUpdate, setLastUpdate] = useState(new Date());
   const [sortBy, setSortBy] = useState('timestamp');
+
+  // Audit Form State
+  const [manualIP, setManualIP] = useState('');
+  const [manualReason, setManualReason] = useState('');
+  const [auditError, setAuditError] = useState('');
+  const [auditSuccess, setAuditSuccess] = useState('');
 
   const threatLevelColors = {
     Critical: '#d32f2f',
@@ -17,18 +24,11 @@ function TrafficDetection({ socket }) {
     Low: '#2e7d32',
   };
 
-  const threatLevelIcons = {
-    Critical: '🔴',
-    High: '🟠',
-    Medium: '🟡',
-    Low: '🟢',
-  };
-
   // Fetch traffic data
   const fetchTrafficData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('https://hospital-intrusion-detection-system.onrender.com//traffic');
+      const response = await api.get('/traffic');
       if (response.data.success) {
         setTrafficData(response.data.data || []);
         setLastUpdate(new Date());
@@ -43,7 +43,7 @@ function TrafficDetection({ socket }) {
   // Fetch statistics
   const fetchStats = async () => {
     try {
-      const response = await axios.get('https://hospital-intrusion-detection-system.onrender.com//traffic/stats/summary');
+      const response = await api.get('/traffic/stats/summary');
       if (response.data.success) {
         setStats(response.data.stats);
       }
@@ -52,14 +52,68 @@ function TrafficDetection({ socket }) {
     }
   };
 
+  // Fetch audited list
+  const fetchAuditedList = async () => {
+    try {
+      const response = await api.get('/traffic/firewall');
+      if (response.data.success) {
+        setAuditedIPs(response.data.data || []);
+      }
+    } catch (error) {
+      console.error('Error fetching audited list:', error);
+    }
+  };
+
+  // Action: Audit an IP
+  const handleAuditIP = async (ip, reason = 'Flagged suspicious activity') => {
+    setAuditError('');
+    setAuditSuccess('');
+    try {
+      const response = await api.post('/traffic/firewall', { ip, reason });
+      if (response.data.success) {
+        setAuditSuccess(`IP ${ip} successfully flagged for active audit.`);
+        setManualIP('');
+        setManualReason('');
+        fetchAuditedList();
+        fetchTrafficData();
+        fetchStats();
+      } else {
+        setAuditError(response.data.message || 'Failed to apply audit rule.');
+      }
+    } catch (error) {
+      setAuditError(error.response?.data?.message || error.message || 'Audit connection error.');
+    }
+  };
+
+  // Action: Stop Auditing an IP
+  const handleRemoveAuditIP = async (ip) => {
+    setAuditError('');
+    setAuditSuccess('');
+    try {
+      const response = await api.delete(`/traffic/firewall/${ip}`);
+      if (response.data.success) {
+        setAuditSuccess(`IP ${ip} removed from active audit queue.`);
+        fetchAuditedList();
+        fetchTrafficData();
+        fetchStats();
+      } else {
+        setAuditError(response.data.message || 'Failed to revoke audit rule.');
+      }
+    } catch (error) {
+      setAuditError(error.response?.data?.message || error.message || 'Audit connection error.');
+    }
+  };
+
   // Initial fetch and polling
   useEffect(() => {
     fetchTrafficData();
     fetchStats();
+    fetchAuditedList();
 
     const interval = setInterval(() => {
       fetchTrafficData();
       fetchStats();
+      fetchAuditedList();
     }, 5000); // Refresh every 5 seconds
 
     return () => clearInterval(interval);
@@ -75,12 +129,22 @@ function TrafficDetection({ socket }) {
 
     socket.on('new_traffic', (data) => {
       setTrafficData((prev) => [data, ...prev].slice(0, 100));
+      fetchStats();
+    });
+
+    socket.on('firewall_update', () => {
+      fetchAuditedList();
+      fetchTrafficData();
+      fetchStats();
     });
 
     return () => {
       socket.off('new_traffic');
+      socket.off('firewall_update');
     };
   }, [socket]);
+
+  const auditedIPsSet = useMemo(() => new Set(auditedIPs.map((item) => item.ip)), [auditedIPs]);
 
   // Filter and sort data
   const filteredData = useMemo(() => {
@@ -138,54 +202,150 @@ function TrafficDetection({ socket }) {
 
   return (
     <div className='container'>
-      {/* Header */}
+      {/* Header Banner */}
       <div className='card' style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: 'white', borderLeft: 'none' }}>
-        <h2 style={{ color: 'white', marginBottom: '5px' }}>🌐 Network Traffic Detection</h2>
+        <h1 style={{ color: 'white', marginBottom: '5px' }}>Network Traffic Detection</h1>
         <p style={{ color: 'rgba(255,255,255,0.9)', margin: 0 }}>
           Real-time network traffic monitoring and threat analysis | Updated: {lastUpdate.toLocaleTimeString()}
         </p>
       </div>
 
-      {/* Statistics Cards */}
-      {stats && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '15px', marginTop: '20px', marginBottom: '20px' }}>
-          <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #d32f2f' }}>
-            <h3 style={{ fontSize: '28px', color: '#d32f2f', margin: '10px 0' }}>{stats.critical}</h3>
-            <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>🔴 Critical</p>
-          </div>
-
-          <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #f57c00' }}>
-            <h3 style={{ fontSize: '28px', color: '#f57c00', margin: '10px 0' }}>{stats.high}</h3>
-            <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>🟠 High</p>
-          </div>
-
-          <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #fbc02d' }}>
-            <h3 style={{ fontSize: '28px', color: '#fbc02d', margin: '10px 0' }}>{stats.medium}</h3>
-            <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>🟡 Medium</p>
-          </div>
-
-          <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #2e7d32' }}>
-            <h3 style={{ fontSize: '28px', color: '#2e7d32', margin: '10px 0' }}>{stats.low}</h3>
-            <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>🟢 Low</p>
-          </div>
-
-          <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #667eea' }}>
-            <h3 style={{ fontSize: '28px', color: '#667eea', margin: '10px 0' }}>{stats.totalRecords}</h3>
-            <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>📊 Total</p>
-          </div>
-
-          <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #764ba2' }}>
-            <h3 style={{ fontSize: '28px', color: '#764ba2', margin: '10px 0' }}>{stats.blocked}</h3>
-            <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>🚫 Blocked</p>
-          </div>
+      {/* Audit Notifications */}
+      {(auditError || auditSuccess) && (
+        <div
+          className='card'
+          style={{
+            borderLeft: auditError ? '5px solid #d32f2f' : '5px solid #fbc02d',
+            color: auditError ? '#d32f2f' : '#8a6d3b',
+            background: auditError ? '#fff0f0' : '#fcf8e3',
+            marginBottom: '20px',
+          }}
+        >
+          <p style={{ margin: 0, fontWeight: '600' }}>{auditError || auditSuccess}</p>
         </div>
       )}
 
+      {/* Grid: Stats and Audit controls */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginTop: '20px' }}>
+        
+        {/* Dynamic IP Audit and Flag Manager */}
+        <div className='card' style={{ borderLeft: '5px solid #fbc02d', background: '#fafbff' }}>
+          <h3 style={{ color: '#b58900', marginTop: 0, marginBottom: '10px' }}>IDS Audit Rule Registry</h3>
+          <p style={{ fontSize: '13px', color: '#666', marginBottom: '15px' }}>
+            Flag suspicious laptop or remote subnet IP addresses for active tracking, behavioral logging, and continuous audit analysis.
+          </p>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleAuditIP(manualIP, manualReason);
+            }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}
+          >
+            <input
+              type='text'
+              required
+              placeholder='IP address to audit (e.g., 10.227.36.244)'
+              value={manualIP}
+              onChange={(e) => setManualIP(e.target.value)}
+              style={{ margin: 0, padding: '8px' }}
+            />
+            <input
+              type='text'
+              placeholder='Investigation Reason (e.g., Port Scanning anomaly)'
+              value={manualReason}
+              onChange={(e) => setManualReason(e.target.value)}
+              style={{ margin: 0, padding: '8px' }}
+            />
+            <button type='submit' style={{ margin: 0, background: '#fbc02d', color: '#333', border: '1px solid #d4af37' }}>
+              Add to Audit Queue
+            </button>
+          </form>
+
+          <h4 style={{ margin: '15px 0 10px 0', borderBottom: '1px solid #eee', paddingBottom: '5px' }}>
+            Active Flagged IP Audits ({auditedIPs.length})
+          </h4>
+          {auditedIPs.length === 0 ? (
+            <p style={{ fontSize: '13px', color: '#888', fontStyle: 'italic', margin: 0 }}>No active audit investigations</p>
+          ) : (
+            <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {auditedIPs.map((audited, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    background: 'white',
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0',
+                  }}
+                >
+                  <div>
+                    <strong style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{audited.ip}</strong>
+                    <p style={{ fontSize: '11px', color: '#888', margin: 0 }}>{audited.reason}</p>
+                  </div>
+                  <button
+                    onClick={() => handleRemoveAuditIP(audited.ip)}
+                    style={{
+                      margin: 0,
+                      padding: '4px 8px',
+                      fontSize: '11px',
+                      background: '#777',
+                      color: 'white',
+                      borderRadius: '4px',
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Overview Stats */}
+        {stats && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '15px' }}>
+            <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #d32f2f', margin: 0 }}>
+              <h3 style={{ fontSize: '28px', color: '#d32f2f', margin: '5px 0' }}>{stats.critical}</h3>
+              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>Critical Threats</p>
+            </div>
+
+            <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #f57c00', margin: 0 }}>
+              <h3 style={{ fontSize: '28px', color: '#f57c00', margin: '5px 0' }}>{stats.high}</h3>
+              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>High Threat Flows</p>
+            </div>
+
+            <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #fbc02d', margin: 0 }}>
+              <h3 style={{ fontSize: '28px', color: '#fbc02d', margin: '5px 0' }}>{stats.medium}</h3>
+              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>Medium Risks</p>
+            </div>
+
+            <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #2e7d32', margin: 0 }}>
+              <h3 style={{ fontSize: '28px', color: '#2e7d32', margin: '5px 0' }}>{stats.low}</h3>
+              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>Normal Streams</p>
+            </div>
+
+            <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #667eea', margin: 0 }}>
+              <h3 style={{ fontSize: '28px', color: '#667eea', margin: '5px 0' }}>{stats.totalRecords}</h3>
+              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>Total Analyzed</p>
+            </div>
+
+            <div className='card' style={{ textAlign: 'center', borderLeft: '5px solid #fbc02d', margin: 0 }}>
+              <h3 style={{ fontSize: '28px', color: '#b58900', margin: '5px 0' }}>{auditedIPs.length}</h3>
+              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>Actively Audited</p>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Controls */}
-      <div className='card' style={{ background: '#f8f9ff', borderLeft: '5px solid #667eea' }}>
+      <div className='card' style={{ background: '#f8f9ff', borderLeft: '5px solid #667eea', marginTop: '20px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px' }}>
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px' }}>🔍 Search</label>
+            <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px' }}>Search</label>
             <input
               type='text'
               placeholder='IP, Protocol, Description...'
@@ -196,18 +356,18 @@ function TrafficDetection({ socket }) {
           </div>
 
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px' }}>⚠️ Threat Level</label>
+            <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px' }}>Threat Level</label>
             <select value={filter} onChange={(e) => setFilter(e.target.value)} style={{ margin: 0, padding: '10px 15px' }}>
               <option value='All'>All Levels</option>
-              <option value='Critical'>🔴 Critical</option>
-              <option value='High'>🟠 High</option>
-              <option value='Medium'>🟡 Medium</option>
-              <option value='Low'>🟢 Low</option>
+              <option value='Critical'>Critical</option>
+              <option value='High'>High</option>
+              <option value='Medium'>Medium</option>
+              <option value='Low'>Low</option>
             </select>
           </div>
 
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px' }}>📊 Sort By</label>
+            <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px' }}>Sort By</label>
             <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ margin: 0, padding: '10px 15px' }}>
               <option value='timestamp'>Latest First</option>
               <option value='riskScore'>Highest Risk</option>
@@ -224,7 +384,7 @@ function TrafficDetection({ socket }) {
               style={{ margin: 0, width: '100%' }}
               disabled={loading}
             >
-              {loading ? '🔄 Refreshing...' : '🔄 Refresh Now'}
+              {loading ? 'Refreshing...' : 'Refresh Now'}
             </button>
           </div>
         </div>
@@ -243,64 +403,98 @@ function TrafficDetection({ socket }) {
                 <th style={{ padding: '12px', textAlign: 'left', fontWeight: '600', fontSize: '13px' }}>Threat Level</th>
                 <th style={{ padding: '12px', textAlign: 'left', fontWeight: '600', fontSize: '13px' }}>Risk Score</th>
                 <th style={{ padding: '12px', textAlign: 'left', fontWeight: '600', fontSize: '13px' }}>Data</th>
-                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '600', fontSize: '13px' }}>Description</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '600', fontSize: '13px' }}>Mitigation Action</th>
               </tr>
             </thead>
             <tbody>
               {filteredData.length === 0 ? (
                 <tr>
                   <td colSpan='8' style={{ padding: '30px', textAlign: 'center', color: '#888' }}>
-                    ✅ No traffic data matching criteria
+                    No traffic data matching criteria
                   </td>
                 </tr>
               ) : (
-                filteredData.slice(0, 100).map((item, index) => (
-                  <tr key={index} style={{ borderBottom: '1px solid #eee', backgroundColor: index % 2 === 0 ? '#fafafa' : 'white' }}>
-                    <td style={{ padding: '12px', fontSize: '12px', color: '#666' }}>{new Date(item.timestamp).toLocaleTimeString()}</td>
-                    <td style={{ padding: '12px', fontSize: '12px', color: '#333', fontFamily: 'monospace' }}>{item.sourceIP}</td>
-                    <td style={{ padding: '12px', fontSize: '12px', color: '#333', fontFamily: 'monospace' }}>{item.destinationIP}</td>
-                    <td style={{ padding: '12px' }}>
-                      <span
-                        style={{
-                          backgroundColor: getProtocolBadgeColor(item.protocol),
-                          color: 'white',
-                          padding: '4px 8px',
-                          borderRadius: '4px',
-                          fontSize: '11px',
-                          fontWeight: '600',
-                          display: 'inline-block',
-                        }}
-                      >
-                        {item.protocol}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px' }}>
-                      <span
-                        style={{
-                          color: threatLevelColors[item.threatLevel],
-                          fontWeight: '600',
-                          fontSize: '12px',
-                        }}
-                      >
-                        {threatLevelIcons[item.threatLevel]} {item.threatLevel}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px' }}>
-                      <div style={{ width: '80px', height: '6px', backgroundColor: '#ddd', borderRadius: '3px', overflow: 'hidden' }}>
-                        <div
+                filteredData.slice(0, 100).map((item, index) => {
+                  const isAudited = auditedIPsSet.has(item.sourceIP);
+                  return (
+                    <tr key={index} style={{ borderBottom: '1px solid #eee', backgroundColor: index % 2 === 0 ? '#fafafa' : 'white' }}>
+                      <td style={{ padding: '12px', fontSize: '12px', color: '#666' }}>{new Date(item.timestamp).toLocaleTimeString()}</td>
+                      <td style={{ padding: '12px', fontSize: '12px', color: '#333', fontFamily: 'monospace' }}>{item.sourceIP}</td>
+                      <td style={{ padding: '12px', fontSize: '12px', color: '#333', fontFamily: 'monospace' }}>{item.destinationIP}</td>
+                      <td style={{ padding: '12px' }}>
+                        <span
                           style={{
-                            width: `${item.riskScore}%`,
-                            height: '100%',
-                            backgroundColor: item.riskScore > 75 ? '#d32f2f' : item.riskScore > 50 ? '#f57c00' : '#2e7d32',
+                            backgroundColor: getProtocolBadgeColor(item.protocol),
+                            color: 'white',
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                            fontSize: '11px',
+                            fontWeight: '600',
+                            display: 'inline-block',
                           }}
-                        />
-                      </div>
-                      <span style={{ fontSize: '11px', color: '#666' }}>{item.riskScore}%</span>
-                    </td>
-                    <td style={{ padding: '12px', fontSize: '12px', color: '#666' }}>{formatBytes(item.bytesTransferred)}</td>
-                    <td style={{ padding: '12px', fontSize: '12px', color: '#555', maxWidth: '200px' }}>{item.description}</td>
-                  </tr>
-                ))
+                        >
+                          {item.protocol}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px' }}>
+                        <span
+                          style={{
+                            color: threatLevelColors[item.threatLevel],
+                            fontWeight: '600',
+                            fontSize: '12px',
+                          }}
+                        >
+                          {item.threatLevel}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px' }}>
+                        <div style={{ width: '80px', height: '6px', backgroundColor: '#ddd', borderRadius: '3px', overflow: 'hidden' }}>
+                          <div
+                            style={{
+                              width: `${item.riskScore}%`,
+                              height: '100%',
+                              backgroundColor: item.riskScore > 75 ? '#d32f2f' : item.riskScore > 50 ? '#f57c00' : '#2e7d32',
+                            }}
+                          />
+                        </div>
+                        <span style={{ fontSize: '11px', color: '#666' }}>{item.riskScore}%</span>
+                      </td>
+                      <td style={{ padding: '12px', fontSize: '12px', color: '#666' }}>{formatBytes(item.bytesTransferred)}</td>
+                      <td style={{ padding: '12px' }}>
+                        {isAudited ? (
+                          <span
+                            style={{
+                              backgroundColor: '#fbc02d',
+                              color: '#333',
+                              padding: '4px 8px',
+                              borderRadius: '4px',
+                              fontSize: '11px',
+                              fontWeight: '600',
+                              border: '1px solid #d4af37',
+                            }}
+                          >
+                            Auditing
+                          </span>
+                        ) : (
+                          <button
+                            onClick={() => handleAuditIP(item.sourceIP, item.description)}
+                            style={{
+                              margin: 0,
+                              padding: '4px 8px',
+                              fontSize: '11px',
+                              background: '#fbc02d',
+                              color: '#333',
+                              border: '1px solid #d4af37',
+                              borderRadius: '4px',
+                            }}
+                          >
+                            Audit IP
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
